@@ -51,18 +51,27 @@ namespace Gnoss.ApiWrapper.Helpers
             }
             set
             {
-                _logDirectory = value;
+                string logDirectory = value;
 
-                if (!string.IsNullOrEmpty(_logDirectory))
+                if (!string.IsNullOrEmpty(logDirectory) && !Path.IsPathRooted(logDirectory))
                 {
-                    if (!Path.IsPathRooted(_logDirectory))
-                    {
-                        _logDirectory = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + _logDirectory;
-                    }
+                    logDirectory = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + logDirectory;
+                }
 
-                    if (!Directory.Exists(_logDirectory))
+                _logDirectory = logDirectory;
+
+                if (!string.IsNullOrEmpty(logDirectory))
+                {
+                    try
                     {
-                        Directory.CreateDirectory(_logDirectory);
+                        if (!Directory.Exists(logDirectory))
+                        {
+                            Directory.CreateDirectory(logDirectory);
+                        }
+                    }
+                    catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
+                    {
+                        Console.WriteLine($"Error al crear el directorio de logs {logDirectory}: {ex.Message}");
                     }
                 }
             }
